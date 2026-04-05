@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Settings · GhostPhish{% endblock %}
+{% block page_heading %}Workspace settings{% endblock %}
+{% block content %}
+<section class="content-grid two-col settings-grid">
+    <article class="card">
+        <div class="section-heading">
+            <h3>Organization settings</h3>
+            <p>Update plan metadata and daily scan allowance.</p>
+        </div>
+        <form method="post" class="stack-form">
+            <input type="hidden" name="action" value="update_org">
+            <label>
+                <span>Organization name</span>
+                <input type="text" name="organization_name" value="{{ current_user.organization.name }}" {% if current_user.role != 'admin' %}disabled{% endif %}>
+            </label>
+            <label>
+                <span>Plan</span>
+                <select name="plan" {% if current_user.role != 'admin' %}disabled{% endif %}>
+                    {% for option in ['free', 'pro', 'enterprise'] %}
+                    <option value="{{ option }}" {% if current_user.organization.plan == option %}selected{% endif %}>{{ option|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span>Max scans per day</span>
+                <input type="number" name="max_scans_per_day" value="{{ current_user.organization.max_scans_per_day }}" min="1" {% if current_user.role != 'admin' %}disabled{% endif %}>
+            </label>
+            <button class="btn btn-primary" type="submit" {% if current_user.role != 'admin' %}disabled{% endif %}>Save settings</button>
+        </form>
+    </article>
+
+    <article class="card">
+        <div class="section-heading section-heading-row">
+            <div>
+                <h3>API key management</h3>
+                <p>Create and revoke integration credentials for automation pipelines.</p>
+            </div>
+            <form method="post">
+                <input type="hidden" name="action" value="create_api_key">
+                <input type="hidden" name="key_name" value="Generated Key">
+                <button class="btn btn-secondary" type="submit" {% if current_user.role != 'admin' %}disabled{% endif %}>Create key</button>
+            </form>
+        </div>
+        <div class="stack-list">
+            {% for key in api_keys %}
+            <div class="list-item">
+                <div>
+                    <strong>{{ key.name }}</strong>
+                    <p>{{ key.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                    <span class="badge {{ 'badge-safe' if key.is_active else 'badge-neutral' }}">{{ 'active' if key.is_active else 'revoked' }}</span>
+                </div>
+                <div class="list-actions">
+                    <button class="btn btn-secondary copy-btn" type="button" data-copy="{{ key.key }}">Copy</button>
+                    {% if key.is_active %}
+                    <form method="post">
+                        <input type="hidden" name="action" value="revoke_api_key">
+                        <input type="hidden" name="api_key_id" value="{{ key.id }}">
+                        <button class="btn btn-danger" type="submit" {% if current_user.role != 'admin' %}disabled{% endif %}>Revoke</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">No API keys created yet.</div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="content-grid two-col settings-grid-lower">
+    <article class="card">
+        <div class="section-heading">
+            <h3>Team management</h3>
+            <p>Provision analysts and viewers with organization-scoped access.</p>
+        </div>
+        <form method="post" class="stack-form three-column-form">
+            <input type="hidden" name="action" value="invite_user">
+            <label>
+                <span>Username</span>
+                <input type="text" name="invite_username" placeholder="security-analyst" {% if current_user.role != 'admin' %}disabled{% endif %}>
+            </label>
+            <label>
+                <span>Email</span>
+                <input type="email" name="invite_email" placeholder="analyst@company.com" {% if current_user.role != 'admin' %}disabled{% endif %}>
+            </label>
+            <label>
+                <span>Role</span>
+                <select name="invite_role" {% if current_user.role != 'admin' %}disabled{% endif %}>
+                    {% for role in ['admin', 'analyst', 'viewer'] %}
+                    <option value="{{ role }}">{{ role|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button class="btn btn-primary full-span" type="submit" {% if current_user.role != 'admin' %}disabled{% endif %}>Add team member</button>
+        </form>
+    </article>
+
+    <article class="card">
+        <div class="section-heading">
+            <h3>Current team</h3>
+            <p>Manage existing users in this organization.</p>
+        </div>
+        <div class="stack-list">
+            {% for member in team_members %}
+            <div class="list-item">
+                <div>
+                    <strong>{{ member.username }}</strong>
+                    <p>{{ member.email }}</p>
+                    <span class="badge badge-neutral">{{ member.role }}</span>
+                </div>
+                {% if member.id != current_user.id %}
+                <form method="post">
+                    <input type="hidden" name="action" value="remove_user">
+                    <input type="hidden" name="user_id" value="{{ member.id }}">
+                    <button class="btn btn-danger" type="submit" {% if current_user.role != 'admin' %}disabled{% endif %}>Remove</button>
+                </form>
+                {% else %}
+                <span class="badge badge-safe">Current user</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

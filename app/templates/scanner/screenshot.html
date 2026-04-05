@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Scan Screenshot · GhostPhish{% endblock %}
+{% block page_heading %}Screenshot scanning{% endblock %}
+{% block content %}
+<section class="card scanner-card">
+    <div class="section-heading">
+        <h3>Analyze screenshot content</h3>
+        <p>Upload a suspicious image to extract OCR indicators and generate a phishing verdict.</p>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="stack-form ajax-form upload-form" data-loading-text="Processing screenshot...">
+        <label class="dropzone" data-dropzone>
+            <span class="dropzone-title">Drag and drop screenshot</span>
+            <span class="dropzone-subtitle">PNG, JPG, WEBP up to 16 MB</span>
+            <input type="file" name="screenshot" accept="image/*" required data-dropzone-input>
+        </label>
+        <button class="btn btn-primary" type="submit">Scan screenshot</button>
+    </form>
+</section>
+{% endblock %}

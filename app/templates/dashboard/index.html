@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · GhostPhish{% endblock %}
+{% block page_heading %}Security dashboard{% endblock %}
+{% block content %}
+<section class="stats-grid">
+    <article class="card stat-card">
+        <p class="muted-label">Total scans</p>
+        <h3>{{ total_scans }}</h3>
+        <span class="trend up">Platform-wide visibility</span>
+    </article>
+    <article class="card stat-card">
+        <p class="muted-label">Threats detected</p>
+        <h3>{{ threats_detected }}</h3>
+        <span class="trend {{ 'down' if threats_detected == 0 else 'alert' }}">Suspicious + malicious findings</span>
+    </article>
+    <article class="card stat-card">
+        <p class="muted-label">Average risk score</p>
+        <h3>{{ avg_risk }}</h3>
+        <span class="trend">Across all stored scans</span>
+    </article>
+    <article class="card stat-card">
+        <p class="muted-label">Active API keys</p>
+        <h3>{{ active_api_keys }}</h3>
+        <span class="trend">Integration-ready automation</span>
+    </article>
+</section>
+
+<section class="content-grid two-col dashboard-grid">
+    <article class="card">
+        <div class="section-heading section-heading-row">
+            <div>
+                <h3>Recent scan activity</h3>
+                <p>Latest scan executions across your tenant.</p>
+            </div>
+            <a href="{{ url_for('dashboard.history') }}" class="btn btn-secondary">View history</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Target</th>
+                        <th>Verdict</th>
+                        <th>Risk</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for scan in recent_scans %}
+                    <tr>
+                        <td>{{ scan.scan_type|capitalize }}</td>
+                        <td class="truncate-cell"><a href="{{ url_for('scanner.scan_result', scan_id=scan.id) }}">{{ scan.target }}</a></td>
+                        <td><span class="badge badge-{{ scan.verdict }}">{{ scan.verdict }}</span></td>
+                        <td>{{ scan.risk_score }}</td>
+                        <td>{{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty-state">No scans recorded yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="section-heading">
+            <h3>Risk distribution</h3>
+            <p>Snapshot of scan verdicts for your organization.</p>
+        </div>
+        {% set total = risk_distribution.safe + risk_distribution.suspicious + risk_distribution.malicious %}
+        <div class="progress-cluster">
+            <div>
+                <div class="progress-label"><span>Safe</span><strong>{{ risk_distribution.safe }}</strong></div>
+                <div class="progress"><span class="progress-fill safe" style="width: {{ (risk_distribution.safe / total * 100) if total else 0 }}%"></span></div>
+            </div>
+            <div>
+                <div class="progress-label"><span>Suspicious</span><strong>{{ risk_distribution.suspicious }}</strong></div>
+                <div class="progress"><span class="progress-fill suspicious" style="width: {{ (risk_distribution.suspicious / total * 100) if total else 0 }}%"></span></div>
+            </div>
+            <div>
+                <div class="progress-label"><span>Malicious</span><strong>{{ risk_distribution.malicious }}</strong></div>
+                <div class="progress"><span class="progress-fill malicious" style="width: {{ (risk_distribution.malicious / total * 100) if total else 0 }}%"></span></div>
+            </div>
+        </div>
+        <div class="mini-grid">
+            <div class="mini-card">
+                <span>Plan</span>
+                <strong>{{ current_user.organization.plan|capitalize }}</strong>
+            </div>
+            <div class="mini-card">
+                <span>Daily scan cap</span>
+                <strong>{{ current_user.organization.max_scans_per_day }}</strong>
+            </div>
+        </div>
+    </article>
+</section>
+{% endblock %}

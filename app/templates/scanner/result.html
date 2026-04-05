@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Scan Result · GhostPhish{% endblock %}
+{% block page_heading %}Scan result #{{ scan.id }}{% endblock %}
+{% block content %}
+<section class="content-grid result-layout">
+    <article class="card hero-result-card">
+        <div class="result-hero">
+            <div>
+                <p class="muted-label">{{ scan.scan_type|capitalize }} analysis</p>
+                <h3 class="result-target">{{ scan.target }}</h3>
+                <div class="chip-row">
+                    <span class="badge badge-{{ scan.verdict }}">{{ scan.verdict }}</span>
+                    <span class="badge badge-neutral">{{ scan.status }}</span>
+                </div>
+            </div>
+            <div class="risk-gauge" style="--gauge-value: {{ scan.risk_score * 3.6 }}deg;">
+                <div>
+                    <strong>{{ scan.risk_score }}</strong>
+                    <span>Risk score</span>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="section-heading">
+            <h3>Analysis breakdown</h3>
+            <p>Individual scoring layers contributing to the final verdict.</p>
+        </div>
+        <div class="progress-cluster">
+            {% for key, item in scan.result_data.analysis.items() %}
+            <div>
+                <div class="progress-label"><span>{{ key.replace('_', ' ')|title }}</span><strong>{{ item.score }}</strong></div>
+                <div class="progress"><span class="progress-fill accent" style="width: {{ item.score }}%"></span></div>
+                <div class="flag-list">
+                    {% for flag in item.flags %}
+                    <span class="chip">{{ flag }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="card full-width">
+        <div class="section-heading">
+            <h3>Scan engines</h3>
+            <p>Mock engine outputs with stable schema for front-end integration.</p>
+        </div>
+        <div class="engine-grid">
+            {% for name, engine in scan.result_data.scan_engines.items() %}
+            <div class="engine-card">
+                <div class="engine-card-top">
+                    <strong>{{ name.replace('_', ' ')|title }}</strong>
+                    <span class="badge badge-{{ 'safe' if engine.status == 'clean' else 'suspicious' if engine.status == 'warning' else 'malicious' }}">{{ engine.status }}</span>
+                </div>
+                <p>{{ engine.details }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="section-heading section-heading-row">
+            <div>
+                <h3>Recommendations</h3>
+                <p>Operational next steps for analysts and end users.</p>
+            </div>
+            <button class="btn btn-secondary copy-btn" type="button" data-copy="{{ scan.result_data|tojson }}">Copy JSON</button>
+        </div>
+        <ul class="recommendation-list">
+            {% for recommendation in scan.result_data.recommendations %}
+            <li>{{ recommendation }}</li>
+            {% endfor %}
+        </ul>
+    </article>
+
+    <article class="card">
+        <div class="section-heading">
+            <h3>Raw context</h3>
+            <p>Supplementary indicators extracted during scanning.</p>
+        </div>
+        <pre class="json-block">{{ scan.result_data.context | tojson(indent=2) }}</pre>
+    </article>
+</section>
+{% endblock %}

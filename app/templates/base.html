@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}GhostPhish{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <a href="{{ url_for('dashboard.index') if current_user.is_authenticated else url_for('auth.login') }}" class="brand-link">
+                    <img src="{{ url_for('static', filename='img/ghostphish_logo.png') }}" alt="GhostPhish logo" class="brand-logo">
+                    <div>
+                        <p class="eyebrow">Enterprise anti-phishing</p>
+                        <h1>GhostPhish</h1>
+                    </div>
+                </a>
+                <button class="icon-btn mobile-only" type="button" data-sidebar-toggle aria-label="Toggle navigation">☰</button>
+            </div>
+
+            {% if current_user.is_authenticated %}
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard.index') }}" class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">Dashboard</a>
+                <a href="{{ url_for('scanner.scan_url') }}" class="nav-link {% if request.endpoint == 'scanner.scan_url' %}active{% endif %}">Scan URL</a>
+                <a href="{{ url_for('scanner.scan_screenshot') }}" class="nav-link {% if request.endpoint == 'scanner.scan_screenshot' %}active{% endif %}">Scan Screenshot</a>
+                <a href="{{ url_for('scanner.scan_attachment') }}" class="nav-link {% if request.endpoint == 'scanner.scan_attachment' %}active{% endif %}">Scan Attachment</a>
+                <a href="{{ url_for('dashboard.history') }}" class="nav-link {% if request.endpoint == 'dashboard.history' %}active{% endif %}">History</a>
+                <a href="{{ url_for('dashboard.analytics') }}" class="nav-link {% if request.endpoint == 'dashboard.analytics' %}active{% endif %}">Analytics</a>
+                <a href="{{ url_for('dashboard.settings') }}" class="nav-link {% if request.endpoint == 'dashboard.settings' %}active{% endif %}">Settings</a>
+                <a href="{{ url_for('auth.logout') }}" class="nav-link nav-link-danger">Logout</a>
+            </nav>
+
+            <div class="sidebar-footer card subtle-card">
+                <p class="muted-label">Workspace</p>
+                <strong>{{ current_user.organization.name }}</strong>
+                <div class="chip-row">
+                    <span class="chip">{{ current_user.organization.plan|capitalize }}</span>
+                    <span class="chip">{{ current_user.role|capitalize }}</span>
+                </div>
+            </div>
+            {% else %}
+            <nav class="sidebar-nav auth-nav">
+                <a href="{{ url_for('auth.login') }}" class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}">Login</a>
+                <a href="{{ url_for('auth.register') }}" class="nav-link {% if request.endpoint == 'auth.register' %}active{% endif %}">Register</a>
+            </nav>
+            {% endif %}
+        </aside>
+
+        <main class="content-area">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">Threat analysis platform</p>
+                    <h2>{% block page_heading %}GhostPhish{% endblock %}</h2>
+                </div>
+                {% if current_user.is_authenticated %}
+                <div class="topbar-actions">
+                    <div class="user-badge">
+                        <span class="status-dot"></span>
+                        <div>
+                            <strong>{{ current_user.username }}</strong>
+                            <small>{{ current_user.email }}</small>
+                        </div>
+                    </div>
+                    <a class="btn btn-secondary" href="{{ url_for('auth.profile') }}">Profile</a>
+                </div>
+                {% endif %}
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <section class="flash-stack">
+                    {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}" data-flash>
+                        <span>{{ message }}</span>
+                        <button type="button" class="flash-close" data-flash-close aria-label="Dismiss">×</button>
+                    </div>
+                    {% endfor %}
+                </section>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

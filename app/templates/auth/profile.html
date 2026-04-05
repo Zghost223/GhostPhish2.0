@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Profile · GhostPhish{% endblock %}
+{% block page_heading %}Profile{% endblock %}
+{% block content %}
+<section class="content-grid two-col">
+    <article class="card">
+        <div class="section-heading">
+            <h3>Account profile</h3>
+            <p>Update your display name and rotate your password.</p>
+        </div>
+        <form method="post" class="stack-form">
+            <label>
+                <span>Email address</span>
+                <input type="email" value="{{ current_user.email }}" disabled>
+            </label>
+            <label>
+                <span>Username</span>
+                <input type="text" name="username" value="{{ current_user.username }}" required>
+            </label>
+            <label>
+                <span>New password</span>
+                <input type="password" name="password" placeholder="Leave blank to keep current password">
+            </label>
+            <button class="btn btn-primary" type="submit">Save profile</button>
+        </form>
+    </article>
+    <article class="card subtle-card">
+        <div class="section-heading">
+            <h3>Access details</h3>
+            <p>Identity and tenancy context for web and API activity.</p>
+        </div>
+        <dl class="detail-list">
+            <div><dt>Role</dt><dd>{{ current_user.role|capitalize }}</dd></div>
+            <div><dt>Organization</dt><dd>{{ current_user.organization.name }}</dd></div>
+            <div><dt>Plan</dt><dd>{{ current_user.organization.plan|capitalize }}</dd></div>
+            <div><dt>Created</dt><dd>{{ current_user.created_at.strftime('%Y-%m-%d %H:%M') if current_user.created_at else '—' }}</dd></div>
+        </dl>
+    </article>
+</section>
+{% endblock %}

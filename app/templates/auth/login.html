@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Login · GhostPhish{% endblock %}
+{% block page_heading %}Sign in{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-card card">
+        <div class="section-heading">
+            <h3>Access your security workspace</h3>
+            <p>Authenticate to launch scans, review alerts, and manage your organization.</p>
+        </div>
+        <form method="post" class="stack-form">
+            <label>
+                <span>Email address</span>
+                <input type="email" name="email" placeholder="security@company.com" required>
+            </label>
+            <label>
+                <span>Password</span>
+                <input type="password" name="password" placeholder="Enter your password" required>
+            </label>
+            <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+        </form>
+        <p class="auth-meta">Need a workspace? <a href="{{ url_for('auth.register') }}">Create an organization account</a>.</p>
+    </div>
+</section>
+{% endblock %}
