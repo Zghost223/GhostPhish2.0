@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Analytics · GhostPhish{% endblock %}
+{% block page_heading %}Analytics{% endblock %}
+{% block content %}
+<section class="stats-grid analytics-stats">
+    <article class="card stat-card">
+        <p class="muted-label">Total scans</p>
+        <h3>{{ total_scans }}</h3>
+    </article>
+    <article class="card stat-card">
+        <p class="muted-label">Average risk</p>
+        <h3>{{ avg_risk }}</h3>
+    </article>
+</section>
+
+<section class="content-grid two-col">
+    <article class="card">
+        <div class="section-heading">
+            <h3>Scan trend</h3>
+            <p>Placeholder chart rendered with CSS blocks to support future analytics wiring.</p>
+        </div>
+        <div class="chart-card">
+            {% for point in scan_trends %}
+            <div class="chart-bar-group">
+                <div class="chart-bar" style="height: {{ (point.value * 22) if point.value else 8 }}px"></div>
+                <span>{{ point.label }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state centered">Run scans to populate the analytics timeline.</div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="section-heading">
+            <h3>Threat types</h3>
+            <p>Breakdown of scan categories currently processed by the platform.</p>
+        </div>
+        <div class="progress-cluster">
+            {% for label, value in threat_types.items() %}
+            <div>
+                <div class="progress-label"><span>{{ label|capitalize }}</span><strong>{{ value }}</strong></div>
+                <div class="progress"><span class="progress-fill accent" style="width: {{ (value / total_scans * 100) if total_scans else 0 }}%"></span></div>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

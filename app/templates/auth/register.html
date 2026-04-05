@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Register · GhostPhish{% endblock %}
+{% block page_heading %}Create workspace{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-card card auth-card-wide">
+        <div class="section-heading">
+            <h3>Launch a secure GhostPhish tenant</h3>
+            <p>Create your organization, bootstrap the first admin, and start analyzing phishing threats.</p>
+        </div>
+        <form method="post" class="stack-form two-column-form" data-confirm-password-form>
+            <label>
+                <span>Organization name</span>
+                <input type="text" name="organization_name" placeholder="Acme Security" required>
+            </label>
+            <label>
+                <span>Email address</span>
+                <input type="email" name="email" placeholder="admin@acme.com" required>
+            </label>
+            <label>
+                <span>Username</span>
+                <input type="text" name="username" placeholder="acme-admin" required>
+            </label>
+            <label>
+                <span>Password</span>
+                <input type="password" name="password" placeholder="Create a strong password" required data-password>
+            </label>
+            <label class="full-span">
+                <span>Confirm password</span>
+                <input type="password" placeholder="Confirm password" required data-password-confirm>
+            </label>
+            <button class="btn btn-primary btn-block full-span" type="submit">Create workspace</button>
+        </form>
+        <p class="auth-meta">Already deployed? <a href="{{ url_for('auth.login') }}">Sign in to your workspace</a>.</p>
+    </div>
+</section>
+{% endblock %}

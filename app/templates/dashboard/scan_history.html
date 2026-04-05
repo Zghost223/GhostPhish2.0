@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Scan History · GhostPhish{% endblock %}
+{% block page_heading %}Scan history{% endblock %}
+{% block content %}
+<section class="card filter-card">
+    <form method="get" class="filter-grid">
+        <label>
+            <span>Search target</span>
+            <input type="text" name="search" value="{{ filters.search }}" placeholder="example.com or filename">
+        </label>
+        <label>
+            <span>Scan type</span>
+            <select name="scan_type">
+                <option value="">All</option>
+                {% for option in ['url', 'screenshot', 'attachment', 'email'] %}
+                <option value="{{ option }}" {% if filters.scan_type == option %}selected{% endif %}>{{ option|capitalize }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            <span>Verdict</span>
+            <select name="verdict">
+                <option value="">All</option>
+                {% for option in ['safe', 'suspicious', 'malicious'] %}
+                <option value="{{ option }}" {% if filters.verdict == option %}selected{% endif %}>{{ option|capitalize }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            <span>Date</span>
+            <input type="date" name="created_date" value="{{ filters.created_date }}">
+        </label>
+        <div class="filter-actions">
+            <button class="btn btn-primary" type="submit">Apply filters</button>
+            <a class="btn btn-secondary" href="{{ url_for('dashboard.history') }}">Reset</a>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                    <th>Verdict</th>
+                    <th>Risk</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for scan in scans %}
+                <tr>
+                    <td>#{{ scan.id }}</td>
+                    <td>{{ scan.scan_type|capitalize }}</td>
+                    <td class="truncate-cell"><a href="{{ url_for('scanner.scan_result', scan_id=scan.id) }}">{{ scan.target }}</a></td>
+                    <td><span class="badge badge-neutral">{{ scan.status }}</span></td>
+                    <td><span class="badge badge-{{ scan.verdict }}">{{ scan.verdict }}</span></td>
+                    <td>{{ scan.risk_score }}</td>
+                    <td>{{ scan.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="empty-state">No scans found for the current filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        <span>Page {{ pagination.page }} of {{ pagination.pages or 1 }}</span>
+        <div class="pagination-links">
+            {% if pagination.has_prev %}
+            <a class="btn btn-secondary" href="{{ url_for('dashboard.history', page=pagination.prev_num, search=filters.search, scan_type=filters.scan_type, verdict=filters.verdict, created_date=filters.created_date) }}">Previous</a>
+            {% endif %}
+            {% if pagination.has_next %}
+            <a class="btn btn-secondary" href="{{ url_for('dashboard.history', page=pagination.next_num, search=filters.search, scan_type=filters.scan_type, verdict=filters.verdict, created_date=filters.created_date) }}">Next</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

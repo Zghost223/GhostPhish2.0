@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Scan URL · GhostPhish{% endblock %}
+{% block page_heading %}URL scanning{% endblock %}
+{% block content %}
+<section class="card scanner-card">
+    <div class="section-heading">
+        <h3>Analyze a URL</h3>
+        <p>Submit a suspicious destination for layered phishing analysis and verdict generation.</p>
+    </div>
+    <form method="post" class="stack-form ajax-form" data-loading-text="Analyzing URL...">
+        <label>
+            <span>Target URL</span>
+            <input type="url" name="url" placeholder="https://secure-account-review.example" required>
+        </label>
+        <button class="btn btn-primary" type="submit">Start URL scan</button>
+    </form>
+</section>
+{% endblock %}

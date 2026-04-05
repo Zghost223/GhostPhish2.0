@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Scan Attachment · GhostPhish{% endblock %}
+{% block page_heading %}Attachment scanning{% endblock %}
+{% block content %}
+<section class="card scanner-card">
+    <div class="section-heading">
+        <h3>Analyze an attachment</h3>
+        <p>Upload a file to simulate attachment inspection and risk scoring for phishing workflows.</p>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="stack-form ajax-form upload-form" data-loading-text="Analyzing attachment...">
+        <label class="dropzone" data-dropzone>
+            <span class="dropzone-title">Drag and drop attachment</span>
+            <span class="dropzone-subtitle">Documents, archives, HTML, and executables up to 16 MB</span>
+            <input type="file" name="attachment" required data-dropzone-input>
+        </label>
+        <button class="btn btn-primary" type="submit">Scan attachment</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+uploads/
+instance/
+*.db
+*.sqlite3
+.DS_Store
+migrations/__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
